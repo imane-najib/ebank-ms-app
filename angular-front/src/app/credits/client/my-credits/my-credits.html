@@ -1,0 +1,134 @@
+
+<div class="credits-history-page">
+
+  <div class="page-heading">
+    <div>
+      <span class="eyebrow">ESPACE CLIENT</span>
+      <h2>Mes demandes de crédit</h2>
+      <p>Consultez l'historique et le suivi de vos demandes.</p>
+    </div>
+
+    <button class="refresh-button" (click)="loadCredits()" [disabled]="loading">
+      <i class="bi bi-arrow-clockwise me-2"></i>
+      Actualiser
+    </button>
+  </div>
+
+  @if (errorMessage) {
+    <div class="alert alert-danger">
+      <i class="bi bi-exclamation-circle me-2"></i>
+      {{ errorMessage }}
+    </div>
+  }
+
+  @if (loading) {
+    <div class="loading-state">
+      <div class="spinner-border text-primary"></div>
+      <p>Chargement de vos demandes...</p>
+    </div>
+  } @else {
+
+    @if (credits.length === 0 && !errorMessage) {
+      <div class="empty-state">
+        <div class="empty-icon">
+          <i class="bi bi-folder2-open"></i>
+        </div>
+
+        <h4>Aucune demande pour le moment</h4>
+        <p>Vos demandes de crédit apparaîtront ici après leur dépôt.</p>
+      </div>
+    }
+
+    @if (credits.length > 0) {
+
+      <div class="history-summary">
+        <div>
+          <span>Total des demandes</span>
+          <strong>{{ credits.length }}</strong>
+        </div>
+
+        <div>
+          <span>En attente</span>
+          <strong>{{ getPendingCount() }}</strong>
+        </div>
+      </div>
+
+      <div class="credits-list">
+
+        @for (credit of credits; track credit.reference) {
+
+          <div class="credit-card">
+
+            <div class="credit-card-header">
+              <div>
+                <span class="reference-label">Référence</span>
+                <strong class="reference-value">{{ credit.reference }}</strong>
+              </div>
+
+              <span class="status-badge" [ngClass]="getStatusClass(credit.status)">
+                {{ getStatusLabel(credit.status) }}
+              </span>
+            </div>
+
+            <div class="credit-information">
+
+              <div class="information-item">
+                <i class="bi bi-cash-stack"></i>
+                <div>
+                  <span>Montant</span>
+                  <strong>{{ credit.amount | number:'1.2-2' }} DH</strong>
+                </div>
+              </div>
+
+              <div class="information-item">
+                <i class="bi bi-calendar3"></i>
+                <div>
+                  <span>Durée</span>
+                  <strong>{{ credit.durationMonths }} mois</strong>
+                </div>
+              </div>
+
+              <div class="information-item">
+                <i class="bi bi-clock"></i>
+                <div>
+                  <span>Date de dépôt</span>
+                  <strong>{{ credit.submittedAt | date:'dd/MM/yyyy HH:mm' }}</strong>
+                </div>
+              </div>
+
+              <div class="information-item">
+                <i class="bi bi-send"></i>
+                <div>
+                  <span>Canal</span>
+                  <strong>{{ getChannelLabel(credit.channel) }}</strong>
+                </div>
+              </div>
+
+            </div>
+
+            @if (credit.decisionAt) {
+              <div class="decision-information">
+                <span>
+                  Décision prise le :
+                  {{ credit.decisionAt | date:'dd/MM/yyyy HH:mm' }}
+                </span>
+
+                @if (credit.decisionReason) {
+                  <p>
+                    <strong>Motif :</strong>
+                    {{ credit.decisionReason }}
+                  </p>
+                }
+              </div>
+            }
+
+          </div>
+
+        }
+
+      </div>
+    }
+
+  }
+
+</div>

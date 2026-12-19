@@ -1,0 +1,233 @@
+
+.credits-history-page {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 30px 20px;
+  color: #172b4d;
+}
+
+.page-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 15px;
+  margin-bottom: 30px;
+}
+
+.eyebrow {
+  color: #64748b;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+}
+
+.page-heading h2 {
+  margin: 8px 0;
+  font-size: 28px;
+  font-weight: 700;
+}
+
+.page-heading p {
+  margin: 0;
+  color: #718096;
+}
+
+.refresh-button {
+  border: 1px solid #dce3ed;
+  background: white;
+  color: #2457c5;
+  padding: 10px 15px;
+  border-radius: 9px;
+  font-weight: 600;
+}
+
+.refresh-button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.loading-state,
+.empty-state {
+  text-align: center;
+  padding: 65px 20px;
+  background: white;
+  border: 1px solid #e8edf4;
+  border-radius: 15px;
+}
+
+.loading-state p {
+  margin-top: 15px;
+  color: #718096;
+}
+
+.empty-icon {
+  font-size: 42px;
+  color: #9aa9bd;
+  margin-bottom: 15px;
+}
+
+.empty-state h4 {
+  font-weight: 700;
+}
+
+.empty-state p {
+  color: #718096;
+  margin-bottom: 0;
+}
+
+.history-summary {
+  display: flex;
+  gap: 15px;
+  margin-bottom: 22px;
+}
+
+.history-summary > div {
+  background: white;
+  border: 1px solid #e8edf4;
+  border-radius: 12px;
+  padding: 18px 22px;
+  min-width: 180px;
+}
+
+.history-summary span {
+  display: block;
+  color: #718096;
+  font-size: 13px;
+  margin-bottom: 6px;
+}
+
+.history-summary strong {
+  font-size: 24px;
+  color: #2457c5;
+}
+
+.credits-list {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.credit-card {
+  background: white;
+  border: 1px solid #e8edf4;
+  border-radius: 14px;
+  padding: 22px;
+  box-shadow: 0 5px 18px rgba(25, 42, 70, 0.035);
+}
+
+.credit-card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding-bottom: 18px;
+  border-bottom: 1px solid #edf0f5;
+}
+
+.reference-label {
+  display: block;
+  color: #8793a5;
+  font-size: 12px;
+  margin-bottom: 5px;
+}
+
+.reference-value {
+  color: #2457c5;
+  font-size: 17px;
+  overflow-wrap: anywhere;
+}
+
+.status-badge {
+  display: inline-block;
+  padding: 7px 12px;
+  border-radius: 30px;
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.status-pending {
+  background: #fff5dc;
+  color: #a36b00;
+}
+
+.status-accepted {
+  background: #e3f7eb;
+  color: #16834a;
+}
+
+.status-rejected {
+  background: #ffebeb;
+  color: #c03939;
+}
+
+.credit-information {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 20px;
+  padding: 22px 0;
+}
+
+.information-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.information-item > i {
+  color: #2457c5;
+  font-size: 20px;
+}
+
+.information-item span {
+  display: block;
+  color: #8793a5;
+  font-size: 12px;
+  margin-bottom: 5px;
+}
+
+.information-item strong {
+  font-size: 14px;
+}
+
+.decision-information {
+  border-top: 1px solid #edf0f5;
+  padding-top: 15px;
+  color: #718096;
+  font-size: 13px;
+}
+
+.decision-information p {
+  margin: 8px 0 0;
+  color: #344054;
+}
+
+@media (max-width: 800px) {
+  .credit-information {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 550px) {
+  .credits-history-page {
+    padding: 20px 12px;
+  }
+
+  .page-heading {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .credit-information {
+    grid-template-columns: 1fr;
+  }
+
+  .history-summary {
+    flex-wrap: wrap;
+  }
+
+  .credit-card-header {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}

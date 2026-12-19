@@ -1,0 +1,309 @@
+<div class="advisor-page">
+
+  <div class="page-header">
+    <div>
+      <span class="eyebrow">GESTION DES CRÉDITS</span>
+      <h1>Demandes de crédit</h1>
+      <p>Consultez et traitez les demandes des clients.</p>
+    </div>
+
+    <button class="refresh-btn" (click)="loadCredits()" [disabled]="loading">
+      <i class="bi bi-arrow-clockwise"></i>
+      Actualiser
+    </button>
+  </div>
+
+  @if (errorMessage) {
+    <div class="alert alert-danger">
+      <i class="bi bi-exclamation-circle"></i>
+      {{ errorMessage }}
+    </div>
+  }
+
+  @if (successMessage) {
+    <div class="alert alert-success">
+      <i class="bi bi-check-circle"></i>
+      {{ successMessage }}
+    </div>
+  }
+
+  <!-- Statistiques rapides -->
+  <div class="stats-grid">
+
+    <div class="stat-card">
+      <div class="stat-icon total-icon">
+        <i class="bi bi-folder2-open"></i>
+      </div>
+      <div>
+        <span>Total affiché</span>
+        <strong>{{ credits.length }}</strong>
+      </div>
+    </div>
+
+    <div class="stat-card">
+      <div class="stat-icon pending-icon">
+        <i class="bi bi-hourglass-split"></i>
+      </div>
+      <div>
+        <span>En attente</span>
+        <strong>{{ pendingCount }}</strong>
+      </div>
+    </div>
+
+    <div class="stat-card">
+      <div class="stat-icon accepted-icon">
+        <i class="bi bi-check-circle"></i>
+      </div>
+      <div>
+        <span>Acceptées</span>
+        <strong>{{ acceptedCount }}</strong>
+      </div>
+    </div>
+
+    <div class="stat-card">
+      <div class="stat-icon rejected-icon">
+        <i class="bi bi-x-circle"></i>
+      </div>
+      <div>
+        <span>Refusées</span>
+        <strong>{{ rejectedCount }}</strong>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Filtres -->
+  <section class="filter-card">
+    <div class="section-heading">
+      <div>
+        <h2>Filtrer les demandes</h2>
+        <p>Choisissez une période de soumission.</p>
+      </div>
+      <i class="bi bi-funnel"></i>
+    </div>
+
+    <div class="filter-fields">
+      <div class="field">
+        <label for="fromDate">Du</label>
+        <input
+          id="fromDate"
+          type="date"
+          [(ngModel)]="fromDate">
+      </div>
+
+      <div class="field">
+        <label for="toDate">Au</label>
+        <input
+          id="toDate"
+          type="date"
+          [(ngModel)]="toDate">
+      </div>
+
+      <div class="filter-actions">
+        <button class="primary-btn" (click)="applyFilters()">
+          <i class="bi bi-search"></i>
+          Filtrer
+        </button>
+
+        <button class="secondary-btn" (click)="resetFilters()">
+          Réinitialiser
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Liste des demandes -->
+  <section class="requests-section">
+    <div class="section-heading">
+      <div>
+        <h2>Liste des demandes</h2>
+        <p>{{ credits.length }} demande(s) trouvée(s)</p>
+      </div>
+    </div>
+
+    @if (loading) {
+      <div class="loading-state">
+        <div class="spinner-border text-primary"></div>
+        <p>Chargement des demandes...</p>
+      </div>
+    } @else if (credits.length === 0) {
+      <div class="empty-state">
+        <i class="bi bi-inbox"></i>
+        <h3>Aucune demande trouvée</h3>
+        <p>Les demandes de crédit apparaîtront ici.</p>
+      </div>
+    } @else {
+
+      <div class="table-container">
+        <table class="requests-table">
+          <thead>
+          <tr>
+            <th>Référence</th>
+            <th>Client</th>
+            <th>Montant</th>
+            <th>Durée</th>
+            <th>Canal</th>
+            <th>Date</th>
+            <th>Statut</th>
+            <th>Actions</th>
+          </tr>
+          </thead>
+
+          <tbody>
+            @for (credit of credits; track credit.reference) {
+              <tr>
+                <td>
+                  <strong class="reference">
+                    {{ credit.reference }}
+                  </strong>
+                </td>
+
+                <td>{{ credit.customerId }}</td>
+
+                <td class="amount">
+                  {{ credit.amount | number:'1.2-2' }} DH
+                </td>
+
+                <td>{{ credit.durationMonths }} mois</td>
+
+                <td>
+                  <span class="channel">
+                    <i
+                      [class.bi-globe]="credit.channel === 'ANGULAR'"
+                      [class.bi-telegram]="credit.channel === 'TELEGRAM'"
+                      class="bi">
+                    </i>
+                    {{ getChannelLabel(credit.channel) }}
+                  </span>
+                </td>
+
+                <td>{{ credit.submittedAt | date:'dd/MM/yyyy HH:mm' }}</td>
+
+                <td>
+                  <span
+                    class="status"
+                    [ngClass]="{
+                      'status-pending': credit.status === 'PENDING',
+                      'status-accepted': credit.status === 'ACCEPTED',
+                      'status-rejected': credit.status === 'REJECTED'
+                    }">
+                    {{ getStatusLabel(credit.status) }}
+                  </span>
+                </td>
+
+                <td>
+                  @if (credit.status === 'PENDING') {
+                    <div class="action-buttons">
+                      <button
+                        class="accept-btn"
+                        title="Accepter"
+                        (click)="openDecision(credit, 'ACCEPTED')">
+                        <i class="bi bi-check-lg"></i>
+                      </button>
+
+                      <button
+                        class="reject-btn"
+                        title="Refuser"
+                        (click)="openDecision(credit, 'REJECTED')">
+                        <i class="bi bi-x-lg"></i>
+                      </button>
+                    </div>
+                  } @else {
+                    <span class="treated-label">Traitée</span>
+                  }
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+
+    }
+  </section>
+
+</div>
+
+<!-- Fenêtre de confirmation de décision -->
+@if (selectedCredit) {
+  <div class="modal-overlay">
+    <div class="decision-modal">
+
+      <div class="modal-header">
+        <div>
+          <span class="eyebrow">DÉCISION DU CONSEILLER</span>
+          <h2>
+            {{ decision === 'ACCEPTED' ? 'Accepter la demande' : 'Refuser la demande' }}
+          </h2>
+        </div>
+
+        <button
+          class="close-btn"
+          (click)="closeDecision()"
+          [disabled]="saving">
+          <i class="bi bi-x-lg"></i>
+        </button>
+      </div>
+
+      <div class="credit-recap">
+        <div>
+          <span>Référence</span>
+          <strong>{{ selectedCredit.reference }}</strong>
+        </div>
+
+        <div>
+          <span>Montant</span>
+          <strong>{{ selectedCredit.amount | number:'1.2-2' }} DH</strong>
+        </div>
+
+        <div>
+          <span>Durée</span>
+          <strong>{{ selectedCredit.durationMonths }} mois</strong>
+        </div>
+      </div>
+
+      @if (decision === 'REJECTED') {
+        <div class="field">
+          <label for="reason">Motif du refus *</label>
+          <textarea
+            id="reason"
+            rows="4"
+            [(ngModel)]="reason"
+            placeholder="Expliquez la raison du refus...">
+          </textarea>
+        </div>
+      } @else {
+        <p class="confirmation-text">
+          Confirmez-vous l'acceptation de cette demande de crédit ?
+        </p>
+      }
+
+      @if (errorMessage) {
+        <div class="alert alert-danger">{{ errorMessage }}</div>
+      }
+
+      <div class="modal-actions">
+        <button
+          class="secondary-btn"
+          (click)="closeDecision()"
+          [disabled]="saving">
+          Annuler
+        </button>
+
+        <button
+          class="primary-btn"
+          [class.danger-btn]="decision === 'REJECTED'"
+          (click)="confirmDecision()"
+          [disabled]="saving">
+
+          @if (saving) {
+            <span class="spinner-border spinner-border-sm"></span>
+            Traitement...
+          } @else {
+            Confirmer la décision
+          }
+        </button>
+      </div>
+
+    </div>
+  </div>
+}

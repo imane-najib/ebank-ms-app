@@ -1,0 +1,215 @@
+
+<div class="credit-page">
+
+  <div class="page-heading">
+    <div>
+      <span class="eyebrow">ESPACE CLIENT</span>
+      <h2>Demande de crédit</h2>
+      <p>Réalisez votre demande de crédit en quelques étapes.</p>
+    </div>
+
+    <div class="heading-icon">
+      <i class="bi bi-bank"></i>
+    </div>
+  </div>
+
+  <!-- Message d'erreur -->
+  @if (errorMessage) {
+    <div class="alert alert-danger">
+      <i class="bi bi-exclamation-circle me-2"></i>
+      {{ errorMessage }}
+    </div>
+  }
+
+  <!-- Résultat après enregistrement -->
+  @if (createdCredit) {
+
+    <div class="success-card">
+
+      <div class="success-icon">
+        <i class="bi bi-check-lg"></i>
+      </div>
+
+      <h3>Demande enregistrée !</h3>
+
+      <p class="success-description">
+        Votre demande de crédit a été transmise avec succès.
+      </p>
+
+      <div class="reference-box">
+        <span>Référence de votre demande</span>
+        <strong>{{ createdCredit.reference }}</strong>
+      </div>
+
+      <div class="result-details">
+
+        <div>
+          <span>Montant demandé</span>
+          <strong>{{ createdCredit.amount | number:'1.2-2' }} DH</strong>
+        </div>
+
+        <div>
+          <span>Durée</span>
+          <strong>{{ createdCredit.durationMonths }} mois</strong>
+        </div>
+
+        <div>
+          <span>Statut</span>
+          <strong class="status-pending">
+            {{ createdCredit.status === 'PENDING' ? 'En attente' : createdCredit.status }}
+          </strong>
+        </div>
+
+      </div>
+
+      <button class="btn-primary-custom" (click)="newRequest()">
+        <i class="bi bi-plus-circle me-2"></i>
+        Nouvelle demande
+      </button>
+
+    </div>
+
+  } @else {
+
+    <!-- Formulaire de saisie -->
+    @if (!showConfirmation) {
+
+      <div class="form-card">
+
+        <div class="card-title">
+          <h4>Informations du crédit</h4>
+          <p>Renseignez les caractéristiques de votre demande.</p>
+        </div>
+
+        <form (ngSubmit)="prepareConfirmation()" #creditForm="ngForm">
+
+          <div class="mb-4">
+            <label for="amount" class="form-label">
+              Montant souhaité (DH)
+            </label>
+
+            <div class="input-group-custom">
+              <i class="bi bi-cash-stack"></i>
+
+              <input
+                type="number"
+                id="amount"
+                name="amount"
+                class="form-control"
+                placeholder="Exemple : 50000"
+                [(ngModel)]="amount"
+                min="1"
+                required
+              />
+            </div>
+
+            <small class="form-hint">
+              Saisissez le montant que vous souhaitez emprunter.
+            </small>
+          </div>
+
+          <div class="mb-4">
+            <label for="duration" class="form-label">
+              Durée du crédit
+            </label>
+
+            <div class="input-group-custom">
+              <i class="bi bi-calendar3"></i>
+
+              <input
+                type="number"
+                id="duration"
+                name="duration"
+                class="form-control"
+                placeholder="Exemple : 24"
+                [(ngModel)]="durationMonths"
+                min="1"
+                required
+              />
+
+              <span class="input-suffix">mois</span>
+            </div>
+
+            <small class="form-hint">
+              Indiquez la durée de remboursement souhaitée.
+            </small>
+          </div>
+
+          <button
+            type="submit"
+            class="btn-primary-custom"
+            [disabled]="creditForm.invalid"
+          >
+            Continuer
+            <i class="bi bi-arrow-right ms-2"></i>
+          </button>
+
+        </form>
+
+      </div>
+    }
+
+    <!-- Récapitulatif avant confirmation -->
+    @if (showConfirmation) {
+
+      <div class="form-card confirmation-card">
+
+        <div class="confirmation-icon">
+          <i class="bi bi-clipboard-check"></i>
+        </div>
+
+        <h4>Vérifiez votre demande</h4>
+
+        <p class="confirmation-description">
+          Vérifiez les informations avant de confirmer le dépôt.
+        </p>
+
+        <div class="summary-row">
+          <span>Montant souhaité</span>
+          <strong>{{ amount | number:'1.2-2' }} DH</strong>
+        </div>
+
+        <div class="summary-row">
+          <span>Durée du crédit</span>
+          <strong>{{ durationMonths }} mois</strong>
+        </div>
+
+        <div class="confirmation-note">
+          <i class="bi bi-info-circle me-2"></i>
+          Votre demande sera enregistrée après votre confirmation.
+        </div>
+
+        <div class="action-buttons">
+
+          <button
+            type="button"
+            class="btn-secondary-custom"
+            (click)="cancelConfirmation()"
+            [disabled]="loading"
+          >
+            Modifier
+          </button>
+
+          <button
+            type="button"
+            class="btn-primary-custom"
+            (click)="confirmRequest()"
+            [disabled]="loading"
+          >
+            @if (loading) {
+              <span class="spinner-border spinner-border-sm me-2"></span>
+              Enregistrement...
+            } @else {
+              <i class="bi bi-check-circle me-2"></i>
+              Confirmer ma demande
+            }
+          </button>
+
+        </div>
+
+      </div>
+    }
+
+  }
+
+</div>

@@ -1,0 +1,197 @@
+<div class="dashboard-page">
+
+  <div class="page-header">
+    <div>
+      <span class="eyebrow">ESPACE CONSEILLER</span>
+      <h1>Tableau de bord</h1>
+      <p>Vue globale de l'activité des demandes de crédit.</p>
+    </div>
+
+    <button
+      class="refresh-btn"
+      (click)="loadDashboard()"
+      [disabled]="loading">
+      <i class="bi bi-arrow-clockwise"></i>
+      Actualiser
+    </button>
+  </div>
+
+  <!-- Filtres -->
+  <section class="filter-card">
+    <div class="filter-title">
+      <div>
+        <h2>Période d'analyse</h2>
+        <p>Filtrer les statistiques selon la date de soumission.</p>
+      </div>
+      <i class="bi bi-calendar-range"></i>
+    </div>
+
+    <div class="filter-fields">
+      <div class="field">
+        <label for="dashboardFrom">Date de début</label>
+        <input
+          id="dashboardFrom"
+          type="date"
+          [value]="fromDate"
+          (change)="fromDate = $any($event.target).value">
+      </div>
+
+      <div class="field">
+        <label for="dashboardTo">Date de fin</label>
+        <input
+          id="dashboardTo"
+          type="date"
+          [value]="toDate"
+          (change)="toDate = $any($event.target).value">
+      </div>
+
+      <div class="filter-actions">
+        <button class="primary-btn" (click)="loadDashboard()">
+          <i class="bi bi-funnel"></i>
+          Appliquer
+        </button>
+
+        <button class="secondary-btn" (click)="resetFilters()">
+          Réinitialiser
+        </button>
+      </div>
+    </div>
+  </section>
+
+  @if (errorMessage) {
+    <div class="alert alert-danger">
+      <i class="bi bi-exclamation-circle"></i>
+      {{ errorMessage }}
+    </div>
+  }
+
+  @if (loading) {
+    <div class="loading-state">
+      <div class="spinner-border text-primary"></div>
+      <p>Chargement des statistiques...</p>
+    </div>
+  } @else if (dashboard) {
+
+    <!-- Cartes statistiques -->
+    <div class="stats-grid">
+
+      <div class="stat-card total-card">
+        <div class="stat-top">
+          <span>Total des demandes</span>
+          <i class="bi bi-folder2-open"></i>
+        </div>
+        <strong>{{ dashboard.totalCount }}</strong>
+        <small>Toutes les demandes de la période</small>
+      </div>
+
+      <div class="stat-card pending-card">
+        <div class="stat-top">
+          <span>En attente</span>
+          <i class="bi bi-hourglass-split"></i>
+        </div>
+        <strong>{{ dashboard.pendingCount }}</strong>
+        <small>Demandes à traiter</small>
+      </div>
+
+      <div class="stat-card accepted-card">
+        <div class="stat-top">
+          <span>Acceptées</span>
+          <i class="bi bi-check-circle"></i>
+        </div>
+        <strong>{{ dashboard.acceptedCount }}</strong>
+        <small>Demandes acceptées</small>
+      </div>
+
+      <div class="stat-card rejected-card">
+        <div class="stat-top">
+          <span>Refusées</span>
+          <i class="bi bi-x-circle"></i>
+        </div>
+        <strong>{{ dashboard.rejectedCount }}</strong>
+        <small>Demandes refusées</small>
+      </div>
+
+    </div>
+
+    <!-- Analyse -->
+    <div class="analysis-grid">
+
+      <section class="analysis-card">
+        <div class="analysis-heading">
+          <div>
+            <span class="eyebrow">PERFORMANCE</span>
+            <h2>Délai moyen de traitement</h2>
+          </div>
+          <div class="analysis-icon">
+            <i class="bi bi-clock-history"></i>
+          </div>
+        </div>
+
+        <div class="average-value">
+          {{ dashboard.averageProcessingHours | number:'1.1-1' }}
+          <span>heures</span>
+        </div>
+
+        <p>
+          Temps moyen entre la soumission d'une demande
+          et la décision du conseiller.
+        </p>
+      </section>
+
+      <section class="analysis-card">
+        <div class="analysis-heading">
+          <div>
+            <span class="eyebrow">RÉPARTITION</span>
+            <h2>État des demandes</h2>
+          </div>
+          <div class="analysis-icon">
+            <i class="bi bi-pie-chart"></i>
+          </div>
+        </div>
+
+        <div class="distribution-row">
+          <div class="distribution-label">
+            <span>Acceptées</span>
+            <strong>{{ acceptedPercentage }}%</strong>
+          </div>
+          <div class="progress-track">
+            <div
+              class="progress-fill accepted-fill"
+              [style.width.%]="acceptedPercentage">
+            </div>
+          </div>
+        </div>
+
+        <div class="distribution-row">
+          <div class="distribution-label">
+            <span>Refusées</span>
+            <strong>{{ rejectedPercentage }}%</strong>
+          </div>
+          <div class="progress-track">
+            <div
+              class="progress-fill rejected-fill"
+              [style.width.%]="rejectedPercentage">
+            </div>
+          </div>
+        </div>
+
+        <div class="distribution-row">
+          <div class="distribution-label">
+            <span>En attente</span>
+            <strong>{{ pendingPercentage }}%</strong>
+          </div>
+          <div class="progress-track">
+            <div
+              class="progress-fill pending-fill"
+              [style.width.%]="pendingPercentage">
+            </div>
+          </div>
+        </div>
+
+      </section>
+
+    </div>
+
+  }
+
+</div>

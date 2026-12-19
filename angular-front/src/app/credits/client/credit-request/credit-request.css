@@ -1,0 +1,292 @@
+
+.credit-page {
+  max-width: 1000px;
+  margin: 0 auto;
+  padding: 30px 20px;
+  color: #172b4d;
+}
+
+.page-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 30px;
+}
+
+.eyebrow {
+  color: #64748b;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+}
+
+.page-heading h2 {
+  margin: 8px 0;
+  font-size: 28px;
+  font-weight: 700;
+}
+
+.page-heading p,
+.card-title p {
+  color: #718096;
+  margin: 0;
+}
+
+.heading-icon {
+  width: 58px;
+  height: 58px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 16px;
+  background: #eaf1ff;
+  color: #2457c5;
+  font-size: 27px;
+}
+
+.form-card,
+.success-card {
+  background: #fff;
+  border: 1px solid #e8edf4;
+  border-radius: 16px;
+  padding: 32px;
+  box-shadow: 0 8px 28px rgba(25, 42, 70, 0.05);
+}
+
+.form-card {
+  max-width: 680px;
+}
+
+.card-title {
+  margin-bottom: 30px;
+}
+
+.card-title h4,
+.confirmation-card h4 {
+  font-weight: 700;
+  margin-bottom: 8px;
+}
+
+.form-label {
+  font-weight: 600;
+  margin-bottom: 10px;
+}
+
+.input-group-custom {
+  display: flex;
+  align-items: center;
+  border: 1px solid #dce3ed;
+  border-radius: 9px;
+  padding: 0 14px;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.input-group-custom:focus-within {
+  border-color: #3468d4;
+  box-shadow: 0 0 0 3px rgba(52, 104, 212, 0.1);
+}
+
+.input-group-custom i {
+  color: #718096;
+  font-size: 18px;
+}
+
+.input-group-custom .form-control {
+  border: none;
+  box-shadow: none;
+  padding: 14px 12px;
+}
+
+.input-suffix {
+  color: #718096;
+  font-size: 14px;
+}
+
+.form-hint {
+  display: block;
+  color: #8793a5;
+  margin-top: 8px;
+}
+
+.btn-primary-custom,
+.btn-secondary-custom {
+  border: none;
+  border-radius: 9px;
+  padding: 12px 20px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: 0.2s;
+}
+
+.btn-primary-custom {
+  background: #2457c5;
+  color: white;
+}
+
+.btn-primary-custom:hover:not(:disabled) {
+  background: #19449f;
+  transform: translateY(-1px);
+}
+
+.btn-primary-custom:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.form-card > form > .btn-primary-custom {
+  width: 100%;
+  margin-top: 10px;
+}
+
+.btn-secondary-custom {
+  background: #eef2f7;
+  color: #344054;
+}
+
+.btn-secondary-custom:hover {
+  background: #e0e7ef;
+}
+
+.confirmation-card {
+  max-width: 680px;
+}
+
+.confirmation-icon,
+.success-icon {
+  width: 58px;
+  height: 58px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 26px;
+  margin-bottom: 20px;
+}
+
+.confirmation-icon {
+  background: #eaf1ff;
+  color: #2457c5;
+}
+
+.confirmation-description {
+  color: #718096;
+  margin-bottom: 25px;
+}
+
+.summary-row {
+  display: flex;
+  justify-content: space-between;
+  padding: 18px 0;
+  border-bottom: 1px solid #edf0f5;
+}
+
+.summary-row span {
+  color: #718096;
+}
+
+.confirmation-note {
+  background: #f1f6ff;
+  color: #315a9d;
+  padding: 14px;
+  border-radius: 8px;
+  margin: 24px 0;
+  font-size: 14px;
+}
+
+.action-buttons {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.success-card {
+  max-width: 680px;
+  text-align: center;
+}
+
+.success-icon {
+  background: #e5f7ed;
+  color: #16834a;
+  margin: 0 auto 18px;
+}
+
+.success-card h3 {
+  font-weight: 700;
+}
+
+.success-description {
+  color: #718096;
+}
+
+.reference-box {
+  background: #f3f6fc;
+  border: 1px dashed #9aafd4;
+  border-radius: 10px;
+  padding: 18px;
+  margin: 25px 0;
+}
+
+.reference-box span,
+.result-details span {
+  display: block;
+  color: #718096;
+  font-size: 13px;
+  margin-bottom: 7px;
+}
+
+.reference-box strong {
+  color: #2457c5;
+  font-size: 21px;
+  letter-spacing: 0.5px;
+  overflow-wrap: anywhere;
+}
+
+.result-details {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+  margin-bottom: 25px;
+  text-align: left;
+}
+
+.result-details > div {
+  background: #fafbfd;
+  padding: 14px;
+  border-radius: 9px;
+}
+
+.result-details strong {
+  font-size: 14px;
+}
+
+.status-pending {
+  color: #b7791f;
+}
+
+@media (max-width: 600px) {
+  .credit-page {
+    padding: 20px 12px;
+  }
+
+  .form-card,
+  .success-card {
+    padding: 22px 17px;
+  }
+
+  .page-heading h2 {
+    font-size: 23px;
+  }
+
+  .result-details {
+    grid-template-columns: 1fr;
+  }
+
+  .action-buttons {
+    flex-direction: column;
+  }
+
+  .action-buttons button {
+    width: 100%;
+  }
+}
