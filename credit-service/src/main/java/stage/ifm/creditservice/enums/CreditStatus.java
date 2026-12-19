@@ -1,0 +1,7 @@
+package stage.ifm.creditservice.enums;
+
+public enum CreditStatus {
+    PENDING,
+    ACCEPTED,
+    REJECTED
+}
