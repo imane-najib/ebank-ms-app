@@ -8,6 +8,7 @@ import stage.ifm.creditservice.dtos.*;
 import stage.ifm.creditservice.entities.CreditRequest;
 import stage.ifm.creditservice.enums.CreditChannel;
 import stage.ifm.creditservice.enums.CreditStatus;
+import stage.ifm.creditservice.events.CreditEventPublisher;
 import stage.ifm.creditservice.exceptions.BusinessException;
 import stage.ifm.creditservice.exceptions.ResourceNotFoundException;
 import stage.ifm.creditservice.repositories.CreditRequestRepository;
@@ -26,9 +27,11 @@ import java.util.UUID;
 public class CreditRequestService {
 
     private final CreditRequestRepository repository;
+    private final CreditEventPublisher eventPublisher;
 
-    public CreditRequestService(CreditRequestRepository repository) {
+    public CreditRequestService(CreditRequestRepository repository, CreditEventPublisher eventPublisher) {
         this.repository = repository;
+        this.eventPublisher = eventPublisher;
     }
 
 
@@ -79,6 +82,8 @@ public class CreditRequestService {
 
         CreditRequest saved = repository.save(creditRequestRep);
 
+        eventPublisher.publishCreated(saved);
+
         return toResponse(saved);
     }
 
@@ -104,7 +109,7 @@ public class CreditRequestService {
 
         CreditRequest request = find(reference);
 
-        // Vérifier que la demande appartient au client
+
         if (!request.getCustomerId().equals(customerId)) {
 
             throw new ResourceNotFoundException(
@@ -172,7 +177,7 @@ public class CreditRequestService {
         request.setDecisionReason(decision.getReason());
 
         CreditRequest updated = repository.save(request);
-
+        eventPublisher.publishDecision(updated);
         return toResponse(updated);
     }
 

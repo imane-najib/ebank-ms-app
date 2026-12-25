@@ -1,0 +1,148 @@
+<div class="notification-page">
+
+  <div class="page-header">
+    <div>
+      <span class="eyebrow">ESPACE CLIENT</span>
+      <h1>Mes notifications</h1>
+      <p>Retrouvez les mises à jour de vos demandes de crédit.</p>
+    </div>
+
+    <button
+      class="refresh-btn"
+      (click)="loadNotifications()"
+      [disabled]="loading">
+      <i class="bi bi-arrow-clockwise"></i>
+      Actualiser
+    </button>
+  </div>
+
+  <div class="notification-summary">
+    <div class="summary-icon">
+      <i class="bi bi-bell"></i>
+    </div>
+
+    <div>
+      <strong>{{ notifications.length }}</strong>
+      <span>Notifications reçues</span>
+    </div>
+
+    <div class="unread-summary">
+      <strong>{{ unreadCount }}</strong>
+      <span>Non lues</span>
+    </div>
+
+    <button
+      class="mark-all-btn"
+      (click)="markAllAsRead()"
+      [disabled]="unreadCount === 0 || saving">
+      <i class="bi bi-check2-all"></i>
+      Tout marquer comme lu
+    </button>
+  </div>
+
+  @if (errorMessage) {
+    <div class="alert alert-danger">
+      <i class="bi bi-exclamation-circle"></i>
+      {{ errorMessage }}
+    </div>
+  }
+
+  @if (successMessage) {
+    <div class="alert alert-success">
+      <i class="bi bi-check-circle"></i>
+      {{ successMessage }}
+    </div>
+  }
+
+  <section class="notifications-card">
+
+    <div class="section-header">
+      <div>
+        <h2>Historique</h2>
+        <p>Les notifications les plus récentes apparaissent en premier.</p>
+      </div>
+    </div>
+
+    @if (loading) {
+      <div class="loading-state">
+        <div class="spinner-border text-primary"></div>
+        <p>Chargement des notifications...</p>
+      </div>
+    } @else if (notifications.length === 0) {
+      <div class="empty-state">
+        <i class="bi bi-bell-slash"></i>
+        <h3>Aucune notification</h3>
+        <p>Vous serez informé ici des décisions concernant vos crédits.</p>
+      </div>
+    } @else {
+
+      <div class="notification-list">
+
+        @for (notification of notifications; track notification.id) {
+
+          <article
+            class="notification-item"
+            [class.unread]="!notification.read">
+
+            <div
+              class="notification-icon"
+              [ngClass]="getNotificationClass(notification.type)">
+              <i
+                class="bi"
+                [ngClass]="getNotificationIcon(notification.type)">
+              </i>
+            </div>
+
+            <div class="notification-content">
+
+              <div class="notification-title-row">
+                <h3>{{ notification.title }}</h3>
+
+                @if (!notification.read) {
+                  <span class="new-badge">Nouveau</span>
+                }
+              </div>
+
+              <p>{{ notification.message }}</p>
+
+              <div class="notification-meta">
+                <span>
+                  <i class="bi bi-file-earmark-text"></i>
+                  {{ notification.reference }}
+                </span>
+
+                <span>
+                  <i class="bi bi-clock"></i>
+                  {{ notification.createdAt | date:'dd/MM/yyyy à HH:mm' }}
+                </span>
+              </div>
+
+            </div>
+
+            @if (!notification.read) {
+              <button
+                class="read-btn"
+                (click)="markAsRead(notification)"
+                [disabled]="saving"
+                title="Marquer comme lue">
+                <i class="bi bi-check2"></i>
+                Marquer comme lue
+              </button>
+            } @else {
+              <span class="read-label">
+                <i class="bi bi-check2-all"></i>
+                Lue
+              </span>
+            }
+
+          </article>
+
+        }
+
+      </div>
+
+    }
+
+  </section>
+
+</div>

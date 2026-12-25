@@ -1,11 +1,16 @@
 package stage.ifm.ebankbot.discord;
 
-import com.zgamelogic.discord.annotations.DiscordController;
-import com.zgamelogic.discord.annotations.DiscordMapping;
-import net.dv8tion.jda.api.events.message.MessageReceivedEvent;
+//import com.zgamelogic.discord.annotations.DiscordController;
+//import com.zgamelogic.discord.annotations.DiscordMapping;
+//import net.dv8tion.jda.api.events.message.MessageReceivedEvent;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import stage.ifm.ebankbot.agents.EbankAIAgent;
 
-@DiscordController
+//@DiscordController
+@ConditionalOnProperty(
+        name = "discord.bot.enabled",
+        havingValue = "true"
+)
 public class DiscordBot {
     private EbankAIAgent ebankAiAgent;
 
@@ -19,11 +24,11 @@ public class DiscordBot {
 //        String response = ebankAiAgent.chatQroq(query);
 //        event.getChannel().sendMessage(response).queue();
 //    }
-@DiscordMapping
-private void perform(MessageReceivedEvent event) {
-    if (event.getAuthor().isBot()) return;
-    String query = event.getMessage().getContentRaw();
-    String response = ebankAiAgent.chatOpenai(query);
-    event.getChannel().sendMessage(response).queue();
-}
+//@DiscordMapping
+//private void perform(MessageReceivedEvent event) {
+//    if (event.getAuthor().isBot()) return;
+//    String query = event.getMessage().getContentRaw();
+//    String response = ebankAiAgent.chatOpenai(query);
+//    event.getChannel().sendMessage(response).queue();
+//}
 }
