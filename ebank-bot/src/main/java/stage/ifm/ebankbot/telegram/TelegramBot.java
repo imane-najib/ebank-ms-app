@@ -1,3 +1,4 @@
+
 package stage.ifm.ebankbot.telegram;
 
 import jakarta.annotation.PostConstruct;
@@ -18,6 +19,7 @@ import org.telegram.telegrambots.meta.api.methods.send.SendMessage;
 import org.telegram.telegrambots.meta.api.objects.Update;
 import org.telegram.telegrambots.meta.exceptions.TelegramApiException;
 import org.telegram.telegrambots.updatesreceivers.DefaultBotSession;
+
 import stage.ifm.ebankbot.telegramlink.service.TelegramLinkService;
 import stage.ifm.ebankbot.agents.EbankAIAgent;
 
@@ -30,30 +32,29 @@ public class TelegramBot extends TelegramLongPollingBot {
     private final String telegramBotToken;
 
     private final EbankAIAgent aiAgent;
+
     private final TelegramLinkService telegramLinkService;
 
     public TelegramBot(
             @Value("${telegram.token}") String telegramBotToken,
-            EbankAIAgent aiAgent, TelegramLinkService telegramLinkService
+            EbankAIAgent aiAgent,
+            TelegramLinkService telegramLinkService
     ) {
 
         super(telegramBotToken);
 
         this.telegramBotToken = telegramBotToken;
+
         this.aiAgent = aiAgent;
+
         this.telegramLinkService = telegramLinkService;
     }
-
-
 
     @Override
     public String getBotUsername() {
 
         return "EbankBot";
     }
-
-
-
 
     @PostConstruct
     public void registerTelegramBot() {
@@ -77,14 +78,10 @@ public class TelegramBot extends TelegramLongPollingBot {
             );
         }
     }
-
-
-
     @Override
     public void onUpdateReceived(Update update) {
 
         try {
-
 
             if (!update.hasMessage()
                     || !update.getMessage().hasText()) {
@@ -101,43 +98,47 @@ public class TelegramBot extends TelegramLongPollingBot {
             Long telegramUserId =
                     update.getMessage().getFrom().getId();
 
-
-
+            /*
+             * 1. Traiter /start CODE avant toute vérification
+             * de l'association.
+             */
             if (messageText.startsWith("/start ")) {
 
-                String code = messageText.substring(7).trim();
-
-                if (code.isBlank()) {
-                    sendText(chatId, "Veuillez fournir un code valide.");
-                    return;
-                }
-
-                try {
-                    var account = telegramLinkService.linkTelegramAccount(
-                            code,
-                            telegramUserId,
-                            chatId
-                    );
-
-                    sendText(
-                            chatId,
-                            "Votre compte Telegram a été associé avec succès !\n\n"
-                                    + "Compte E-Bank : " + account.getClientId()
-                                    + "\nVous pouvez maintenant utiliser E-Bank Assistant."
-                    );
-
-                } catch (Exception e) {
-                    log.warn("Telegram linking failed: {}", e.getMessage());
-
-                    sendText(
-                            chatId,
-                            "Association impossible : " + e.getMessage()
-                    );
-                }
+                handleLinking(
+                        messageText,
+                        chatId,
+                        telegramUserId
+                );
 
                 return;
             }
 
+            /*
+             * 2. Commande /start sans code.
+             */
+            if (messageText.equals("/start")) {
+
+                sendText(
+                        chatId,
+                        """
+                        Bienvenue sur E-Bank Assistant !
+
+                        Pour associer votre compte :
+                        1. Connectez-vous à votre espace E-Bank.
+                        2. Générez un code d'association Telegram.
+                        3. Envoyez-moi /start suivi de ce code.
+
+                        Exemple :
+                        /start 12345678
+                        """
+                );
+
+                return;
+            }
+
+            /*
+             * 3. Commande /help.
+             */
             if (messageText.equals("/help")) {
 
                 sendText(
@@ -150,38 +151,60 @@ public class TelegramBot extends TelegramLongPollingBot {
 
                         Vous pouvez aussi poser vos questions
                         directement en langage naturel.
+
+                        Pour utiliser les services bancaires,
+                        votre compte E-Bank doit être associé.
                         """
                 );
 
                 return;
             }
 
+            /*
+             * 4. Récupérer l'identité du client associé.
+             */
+            String customerId;
 
+            try {
 
-            String conversationId =
-                    "telegram-v2-" + telegramUserId;
+                customerId =
+                        telegramLinkService.getCustomerIdByTelegramId(
+                                telegramUserId
+                        );
 
-            var linkedAccount =
-                    telegramLinkService.findByTelegramUserId(telegramUserId);
+            } catch (Exception e) {
 
-            if (linkedAccount.isEmpty()) {
                 sendText(
                         chatId,
-                        "Votre compte Telegram n'est pas encore associé "
-                                + "à un compte E-Bank.\n\n"
-                                + "Connectez-vous à votre espace E-Bank et "
-                                + "utilisez la fonctionnalité Association Telegram."
+                        """
+                        Votre compte Telegram n'est pas associé
+                        à un compte E-Bank.
+
+                        Connectez-vous à votre espace E-Bank,
+                        générez un code d'association puis envoyez :
+
+                        /start VOTRE_CODE
+                        """
                 );
+
                 return;
             }
 
+            /*
+             * 5. Conversation propre à chaque utilisateur.
+             */
+            String conversationId =
+                    "telegram-v2-" + telegramUserId;
+
             sendTyping(chatId);
 
-
-
+            /*
+             * 6. Transmettre le customerId réel à l'agent.
+             */
             String answer = aiAgent.chatOpenai(
                     messageText,
-                    conversationId
+                    conversationId,
+                    customerId
             );
 
             if (answer == null || answer.isBlank()) {
@@ -190,7 +213,6 @@ public class TelegramBot extends TelegramLongPollingBot {
                         "Je n'ai pas pu générer une réponse. "
                                 + "Veuillez reformuler votre question.";
             }
-
 
             sendText(chatId, answer);
 
@@ -226,7 +248,61 @@ public class TelegramBot extends TelegramLongPollingBot {
         }
     }
 
+    /*
+     * Association du compte Telegram.
+     */
+    private void handleLinking(
+            String messageText,
+            Long chatId,
+            Long telegramUserId
+    ) {
 
+        String code =
+                messageText.substring(7).trim();
+
+        if (code.isBlank()) {
+
+            sendText(
+                    chatId,
+                    "Veuillez fournir un code d'association valide."
+            );
+
+            return;
+        }
+
+        try {
+
+            var account =
+                    telegramLinkService.linkTelegramAccount(
+                            code,
+                            telegramUserId,
+                            chatId
+                    );
+
+            sendText(
+                    chatId,
+                    """
+                    Votre compte Telegram a été associé avec succès !
+
+                    Compte E-Bank : %s
+
+                    Vous pouvez maintenant utiliser E-Bank Assistant.
+                    """.formatted(account.getClientId())
+            );
+
+        } catch (Exception e) {
+
+            log.warn(
+                    "Telegram linking failed: {}",
+                    e.getMessage()
+            );
+
+            sendText(
+                    chatId,
+                    "Association impossible : " + e.getMessage()
+            );
+        }
+    }
 
     private void sendTyping(Long chatId) {
 
@@ -248,8 +324,6 @@ public class TelegramBot extends TelegramLongPollingBot {
             );
         }
     }
-
-
 
     private void sendText(Long chatId, String text) {
 

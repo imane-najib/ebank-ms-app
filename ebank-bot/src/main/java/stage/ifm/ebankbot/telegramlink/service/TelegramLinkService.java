@@ -121,9 +121,32 @@ public class TelegramLinkService {
     public Optional<TelegramAccount> findByClientId(String clientId) {
         return accountRepository.findByClientId(clientId);
     }
+    public String getCustomerIdByTelegramId(Long telegramUserId) {
+
+        TelegramAccount account = accountRepository
+                .findByTelegramUserId(telegramUserId)
+                .orElseThrow(() -> new IllegalStateException(
+                        "Ce compte Telegram n'est pas associé à un compte E-Bank."
+                ));
+
+        return account.getClientId();
+    }
 
     public boolean isLinked(String clientId) {
         return accountRepository.existsByClientId(clientId);
+    }
+    @Transactional
+    public void unlinkTelegramAccount(String clientId) {
+
+        TelegramAccount account = accountRepository
+                .findByClientId(clientId)
+                .orElseThrow(() -> new IllegalStateException(
+                        "Aucun compte Telegram n'est associé à ce compte E-Bank."
+                ));
+
+        accountRepository.delete(account);
+
+        System.out.println("Compte Telegram dissocié du client {} " +clientId);
     }
 }
 

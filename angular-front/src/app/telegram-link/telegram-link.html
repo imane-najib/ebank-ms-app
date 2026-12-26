@@ -10,14 +10,31 @@
       </p>
     </div>
 
+    <!-- CAS 1 : Compte associé -->
     <div *ngIf="linked" class="success-box">
+
       <h3>Compte associé !</h3>
-      <p>Votre compte Telegram est déjà associé à E-Bank.</p>
+
+      <p>
+        Votre compte Telegram est déjà associé à E-Bank.
+      </p>
+
+      <button
+        type="button"
+        class="btn btn-danger"
+        (click)="unlinkTelegram()">
+
+        Dissocier Telegram
+
+      </button>
+
     </div>
 
+    <!-- CAS 2 : Compte non associé -->
     <div *ngIf="!linked">
 
       <div class="instructions">
+
         <h3>Comment associer votre compte ?</h3>
 
         <ol>
@@ -26,6 +43,7 @@
           <li>Envoyez la commande <strong>/start CODE</strong>.</li>
           <li>Votre compte sera automatiquement associé.</li>
         </ol>
+
       </div>
 
       <button
@@ -43,9 +61,7 @@
 
         <h2>{{ code }}</h2>
 
-        <p>
-          Sur Telegram, envoyez :
-        </p>
+        <p>Sur Telegram, envoyez :</p>
 
         <strong>/start {{ code }}</strong>
 
@@ -62,6 +78,7 @@
         (click)="checkStatus()">
 
         Vérifier mon association
+
       </button>
 
     </div>

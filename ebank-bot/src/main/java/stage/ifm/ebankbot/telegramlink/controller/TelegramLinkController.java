@@ -1,14 +1,15 @@
 package stage.ifm.ebankbot.telegramlink.controller;
 
-
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.AccessDeniedException;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.*;
 
-import stage.ifm.ebankbot.telegramlink.dto.LinkCodeResponse;
 import stage.ifm.ebankbot.telegramlink.dto.TelegramLinkStatus;
 import stage.ifm.ebankbot.telegramlink.service.TelegramLinkService;
 
-import java.time.LocalDateTime;
 import java.util.Map;
 
 @RestController
@@ -23,32 +24,32 @@ public class TelegramLinkController {
     }
 
     @PostMapping("/link-code")
-    public ResponseEntity<?> generateCode(
-            @RequestHeader("X-User-Id") String clientId
-    ) {
-        try {
-            String code = linkService.generateCode(clientId);
+    public Map<String, String> generateLinkCode(
+            @AuthenticationPrincipal Jwt jwt) {
 
-            return ResponseEntity.ok(
-                    new LinkCodeResponse(
-                            code,
-                            "@EbankBot",
-                            LocalDateTime.now().plusMinutes(5),
-                            "Code généré avec succès."
-                    )
-            );
+        String customerId = jwt.getClaimAsString("customer_id");
 
-        } catch (IllegalStateException | IllegalArgumentException e) {
-            return ResponseEntity.badRequest().body(
-                    Map.of("message", e.getMessage())
+        if (customerId == null || customerId.isBlank()) {
+            throw new IllegalStateException(
+                    "Le JWT ne contient pas le claim customer_id."
             );
         }
+
+        String code = linkService.generateCode(customerId);
+
+        return Map.of(
+                "code", code,
+                "message", "Code d'association généré avec succès."
+        );
     }
+
 
     @GetMapping("/status")
     public ResponseEntity<TelegramLinkStatus> getStatus(
-            @RequestHeader("X-User-Id") String clientId
+            @AuthenticationPrincipal Jwt jwt
     ) {
+
+        String clientId = requireCustomerId(jwt);
 
         return ResponseEntity.ok(
                 new TelegramLinkStatus(
@@ -63,5 +64,40 @@ public class TelegramLinkController {
                 )
         );
     }
-}
 
+    private String requireCustomerId(Jwt jwt) {
+
+        String customerId =
+                jwt.getClaimAsString("customer_id");
+
+        if (customerId == null || customerId.isBlank()) {
+            throw new AccessDeniedException(
+                    "Le claim customer_id est absent du token."
+            );
+        }
+
+        return customerId;
+    }
+    @DeleteMapping("/unlink")
+    public ResponseEntity<?> unlinkTelegramAccount(
+            @AuthenticationPrincipal Jwt jwt) {
+
+        String customerId = jwt.getClaimAsString("customer_id");
+
+        if (customerId == null || customerId.isBlank()) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
+                    .body("Identifiant client absent du token.");
+        }
+
+        try {
+            linkService.unlinkTelegramAccount(customerId);
+
+            return ResponseEntity.ok(
+                    "Compte Telegram dissocié avec succès."
+            );
+
+        } catch (IllegalStateException e) {
+            return ResponseEntity.badRequest().body(e.getMessage());
+        }
+    }
+}

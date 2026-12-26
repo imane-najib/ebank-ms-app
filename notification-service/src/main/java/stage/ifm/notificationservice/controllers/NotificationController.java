@@ -1,12 +1,14 @@
 package stage.ifm.notificationservice.controllers;
 
-
 import stage.ifm.notificationservice.dto.NotificationResponse;
 import stage.ifm.notificationservice.services.NotificationService;
 
 import lombok.RequiredArgsConstructor;
 
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.AccessDeniedException;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -22,8 +24,11 @@ public class NotificationController {
 
     @GetMapping("/myNotification")
     public ResponseEntity<List<NotificationResponse>> getMyNotifications(
-            @RequestHeader("X-User-Id") String customerId
+            @AuthenticationPrincipal Jwt jwt
     ) {
+
+        String customerId = requireCustomerId(jwt);
+
         return ResponseEntity.ok(
                 notificationService.getMyNotifications(customerId)
         );
@@ -31,8 +36,11 @@ public class NotificationController {
 
     @GetMapping("/unread-count")
     public ResponseEntity<Map<String, Long>> getUnreadCount(
-            @RequestHeader("X-User-Id") String customerId
+            @AuthenticationPrincipal Jwt jwt
     ) {
+
+        String customerId = requireCustomerId(jwt);
+
         return ResponseEntity.ok(
                 Map.of(
                         "unreadCount",
@@ -44,8 +52,11 @@ public class NotificationController {
     @PatchMapping("/{id}/read")
     public ResponseEntity<NotificationResponse> markAsRead(
             @PathVariable Long id,
-            @RequestHeader("X-User-Id") String customerId
+            @AuthenticationPrincipal Jwt jwt
     ) {
+
+        String customerId = requireCustomerId(jwt);
+
         return ResponseEntity.ok(
                 notificationService.markAsRead(id, customerId)
         );
@@ -53,12 +64,30 @@ public class NotificationController {
 
     @PatchMapping("/read-all")
     public ResponseEntity<Map<String, Integer>> markAllAsRead(
-            @RequestHeader("X-User-Id") String customerId
+            @AuthenticationPrincipal Jwt jwt
     ) {
-        int count = notificationService.markAllAsRead(customerId);
+
+        String customerId = requireCustomerId(jwt);
+
+        int count =
+                notificationService.markAllAsRead(customerId);
 
         return ResponseEntity.ok(
                 Map.of("updatedCount", count)
         );
+    }
+
+    private String requireCustomerId(Jwt jwt) {
+
+        String customerId =
+                jwt.getClaimAsString("customer_id");
+
+        if (customerId == null || customerId.isBlank()) {
+            throw new AccessDeniedException(
+                    "Le claim customer_id est absent du token."
+            );
+        }
+
+        return customerId;
     }
 }

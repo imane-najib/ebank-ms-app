@@ -28,6 +28,7 @@ export class TelegramLinkComponent implements OnInit {
 
   ngOnInit(): void {
     this.loadStatus();
+    console.log(this.linked + "hh")
   }
 
   loadStatus(): void {
@@ -64,4 +65,38 @@ export class TelegramLinkComponent implements OnInit {
   checkStatus(): void {
     this.loadStatus();
   }
+
+  unlinkTelegram(): void {
+
+    if (!confirm('Voulez-vous vraiment dissocier votre compte Telegram ?')) {
+      return;
+    }
+
+    this.telegramService.unlinkTelegram().subscribe({
+
+      next: (response) => {
+
+        alert(response);
+
+        this.code = null;
+        this.expiresAt = null;
+        this.error = '';
+
+        // Vérifier le véritable état dans la base de données
+        this.loadStatus();
+
+      },
+
+      error: (err) => {
+
+        console.error('Erreur dissociation Telegram:', err);
+
+        this.error = err.error || 'Erreur lors de la dissociation.';
+
+      }
+
+    });
+
+  }
+
 }

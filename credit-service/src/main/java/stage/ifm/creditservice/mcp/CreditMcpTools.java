@@ -1,9 +1,8 @@
-package stage.ifm.creditservice.mcp;
 
+package stage.ifm.creditservice.mcp;
 
 import org.springframework.ai.mcp.annotation.McpTool;
 import org.springframework.ai.mcp.annotation.McpToolParam;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
 import stage.ifm.creditservice.dtos.CreateCreditRequest;
@@ -19,44 +18,44 @@ public class CreditMcpTools {
 
     private final CreditRequestService creditRequestService;
 
-    @Value("${credit.mcp.dev-customer-id:}")
-    private String devCustomerId;
-
-    public CreditMcpTools(CreditRequestService creditRequestService) {
+    public CreditMcpTools(
+            CreditRequestService creditRequestService
+    ) {
         this.creditRequestService = creditRequestService;
     }
 
+    private String requireCustomerId(String customerId) {
 
-    private String requireCustomerId() {
-
-        if (devCustomerId == null || devCustomerId.isBlank()) {
-            throw new IllegalStateException(
-                    "L'identifiant client MCP n'est pas configuré."
+        if (customerId == null || customerId.isBlank()) {
+            throw new IllegalArgumentException(
+                    "L'identifiant du client est obligatoire."
             );
         }
 
-        return devCustomerId.trim();
+        return customerId.trim();
     }
-
 
     @McpTool(
             name = "createCreditRequest",
             description = """
-                        Crée une demande de crédit dans Credit Service.
-                    
-                        ATTENTION :
-                        Cet outil effectue une véritable création en base de données
-                        et publie un événement Kafka.
-                    
-                        Conditions obligatoires :
-                        - Le client doit avoir fourni le montant.
-                        - Le client doit avoir fourni la durée.
-                        - Le client doit avoir confirmé explicitement
-                          le récapitulatif complet.
-                    
-                        Ne jamais appeler cet outil pour préparer un récapitulatif.
-                        Ne jamais appeler cet outil deux fois pour la même demande.
-                        """
+                    Crée une demande de crédit dans Credit Service.
+
+                    ATTENTION :
+                    Cet outil effectue une véritable création en base
+                    de données et publie un événement Kafka.
+
+                    Conditions obligatoires :
+                    - Le client doit avoir fourni le montant.
+                    - Le client doit avoir fourni la durée.
+                    - Le client doit avoir confirmé explicitement
+                      le récapitulatif complet.
+
+                    Ne jamais appeler cet outil avant confirmation.
+                    Ne jamais appeler cet outil deux fois pour
+                    la même demande.
+
+                    Le customerId est fourni et contrôlé par le backend.
+                    """
     )
     public CreditResponse createCreditRequest(
 
@@ -70,51 +69,62 @@ public class CreditMcpTools {
                     description = "Durée du crédit en mois",
                     required = true
             )
-            Integer durationMonths
+            Integer durationMonths,
+
+            @McpToolParam(
+                    description = "Identifiant client E-Bank fourni par le backend",
+                    required = true
+            )
+            String customerId
     ) {
 
-        String customerId = requireCustomerId();
+        String trustedCustomerId =
+                requireCustomerId(customerId);
 
-        CreateCreditRequest request = CreateCreditRequest.builder()
-                .amount(amount)
-                .durationMonths(durationMonths)
-                .build();
+        CreateCreditRequest request =
+                CreateCreditRequest.builder()
+                        .amount(amount)
+                        .durationMonths(durationMonths)
+                        .build();
 
         return creditRequestService.createRequest(
                 request,
-                customerId,
+                trustedCustomerId,
                 CreditChannel.TELEGRAM
         );
     }
 
-
     @McpTool(
             name = "getMyCreditRequests",
             description = """
-                    Consulte les demandes de crédit du client de test configuré
-                    côté serveur. Ne retourne pas les demandes d'autres clients.
-                    """,
-            annotations = @McpTool.McpAnnotations(
-                    readOnlyHint = true
-            )
+                    Consulte les demandes de crédit du client courant.
+                    Le customerId est injecté par le backend.
+                    """
     )
-    public List<CreditResponse> getMyCreditRequests() {
+    public List<CreditResponse> getMyCreditRequests(
 
-        String customerId = requireCustomerId();
+            @McpToolParam(
+                    description = "Identifiant client E-Bank fourni par le backend",
+                    required = true
+            )
+            String customerId
+    ) {
 
-        return creditRequestService.getMyRequests(customerId);
+        String trustedCustomerId =
+                requireCustomerId(customerId);
+
+        return creditRequestService.getMyRequests(
+                trustedCustomerId
+        );
     }
-
 
     @McpTool(
             name = "getMyCreditRequestByReference",
             description = """
-                    Consulte une demande de crédit du client configuré
-                    à partir de sa référence.
-                    """,
-            annotations = @McpTool.McpAnnotations(
-                    readOnlyHint = true
-            )
+                    Consulte une demande de crédit appartenant au client
+                    courant à partir de sa référence.
+                    Le customerId est injecté par le backend.
+                    """
     )
     public CreditResponse getMyCreditRequestByReference(
 
@@ -122,14 +132,21 @@ public class CreditMcpTools {
                     description = "Référence de la demande de crédit",
                     required = true
             )
-            String reference
+            String reference,
+
+            @McpToolParam(
+                    description = "Identifiant client E-Bank fourni par le backend",
+                    required = true
+            )
+            String customerId
     ) {
 
-        String customerId = requireCustomerId();
+        String trustedCustomerId =
+                requireCustomerId(customerId);
 
         return creditRequestService.getMyRequest(
                 reference,
-                customerId
+                trustedCustomerId
         );
     }
 }

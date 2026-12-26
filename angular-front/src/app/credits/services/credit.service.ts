@@ -1,5 +1,7 @@
 import { Injectable, inject } from '@angular/core';
-import { HttpClient, HttpHeaders, HttpParams } from '@angular/common/http';
+
+import { HttpClient, HttpParams } from '@angular/common/http';
+
 import { Observable } from 'rxjs';
 
 import { CreditRequest, CreateCreditRequest, DecisionCreditRequest } from '../models/credit.model';
@@ -14,37 +16,16 @@ export class CreditService {
 
   private readonly API_URL = 'http://localhost:8059/api/credits';
 
-  private readonly CLIENT_ID = 'client-001';
-  private readonly ADVISOR_ROLE = 'ADVISOR';
-
-  private getClientHeaders(): HttpHeaders {
-    return new HttpHeaders({
-      'X-User-Id': this.CLIENT_ID,
-    });
-  }
-
-  private getAdvisorHeaders(): HttpHeaders {
-    return new HttpHeaders({
-      'X-User-Role': this.ADVISOR_ROLE,
-    });
-  }
-
   createCreditRequest(request: CreateCreditRequest): Observable<CreditRequest> {
-    return this.http.post<CreditRequest>(this.API_URL, request, {
-      headers: this.getClientHeaders(),
-    });
+    return this.http.post<CreditRequest>(this.API_URL, request);
   }
 
   getMyCredits(): Observable<CreditRequest[]> {
-    return this.http.get<CreditRequest[]>(`${this.API_URL}/my-requests`, {
-      headers: this.getClientHeaders(),
-    });
+    return this.http.get<CreditRequest[]>(`${this.API_URL}/my-requests`);
   }
 
   getMyCreditByReference(reference: string): Observable<CreditRequest> {
-    return this.http.get<CreditRequest>(`${this.API_URL}/my-requests/${reference}`, {
-      headers: this.getClientHeaders(),
-    });
+    return this.http.get<CreditRequest>(`${this.API_URL}/my-requests/${reference}`);
   }
 
   getAllCredits(from?: string, to?: string): Observable<CreditRequest[]> {
@@ -58,16 +39,11 @@ export class CreditService {
       params = params.set('to', to);
     }
 
-    return this.http.get<CreditRequest[]>(this.API_URL, {
-      headers: this.getAdvisorHeaders(),
-      params,
-    });
+    return this.http.get<CreditRequest[]>(this.API_URL, { params });
   }
 
   makeDecision(reference: string, decision: DecisionCreditRequest): Observable<CreditRequest> {
-    return this.http.put<CreditRequest>(`${this.API_URL}/${reference}/decision`, decision, {
-      headers: this.getAdvisorHeaders(),
-    });
+    return this.http.put<CreditRequest>(`${this.API_URL}/${reference}/decision`, decision);
   }
 
   getDashboard(from?: string, to?: string): Observable<CreditDashboard> {
@@ -81,9 +57,6 @@ export class CreditService {
       params = params.set('to', to);
     }
 
-    return this.http.get<CreditDashboard>(`${this.API_URL}/dashboard`, {
-      headers: this.getAdvisorHeaders(),
-      params,
-    });
+    return this.http.get<CreditDashboard>(`${this.API_URL}/dashboard`, { params });
   }
 }

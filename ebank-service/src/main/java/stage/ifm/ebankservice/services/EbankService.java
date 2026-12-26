@@ -45,4 +45,9 @@ public class EbankService {
         }
 
     }
+    public List<BankAccount> getBankAccountsByCustomerId(
+            Long customerId
+    ) {
+        return bankAccountRepository.findByCustomerId(customerId);
+    }
 }

@@ -7,10 +7,11 @@ import jakarta.validation.Valid;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
-
+import org.springframework.security.access.AccessDeniedException;
+import org.springframework.security.oauth2.jwt.Jwt;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import stage.ifm.creditservice.dtos.*;
 import stage.ifm.creditservice.enums.CreditChannel;
-import stage.ifm.creditservice.security.DevUserResolver;
 import stage.ifm.creditservice.service.CreditRequestService;
 
 import java.time.LocalDate;
@@ -23,14 +24,11 @@ public class CreditRequestController {
 
     private final CreditRequestService service;
 
-    private final DevUserResolver userResolver;
 
     public CreditRequestController(
-            CreditRequestService service,
-            DevUserResolver userResolver) {
+            CreditRequestService service) {
 
         this.service = service;
-        this.userResolver = userResolver;
     }
 
 
@@ -41,13 +39,10 @@ public class CreditRequestController {
     public CreditResponse create(
 
             @Valid @RequestBody CreateCreditRequest body,
+            @AuthenticationPrincipal Jwt jwt)
+            {
 
-            @RequestHeader(
-                    value = "X-User-Id",
-                    required = false
-            ) String userId) {
-
-        String customerId = userResolver.requireUserId(userId);
+                String customerId = requireCustomerId(jwt);
 
         return service.createRequest(
                 body,
@@ -61,13 +56,9 @@ public class CreditRequestController {
 
     @GetMapping("/my-requests")
     public List<CreditResponse> mine(
+            @AuthenticationPrincipal Jwt jwt) {
 
-            @RequestHeader(
-                    value = "X-User-Id",
-                    required = false
-            ) String userId) {
-
-        String customerId = userResolver.requireUserId(userId);
+        String customerId = requireCustomerId(jwt);
 
         return service.getMyRequests(customerId);
     }
@@ -80,12 +71,9 @@ public class CreditRequestController {
 
             @PathVariable String reference,
 
-            @RequestHeader(
-                    value = "X-User-Id",
-                    required = false
-            ) String userId) {
+            @AuthenticationPrincipal Jwt jwt){
 
-        String customerId = userResolver.requireUserId(userId);
+        String customerId = requireCustomerId(jwt);
 
         return service.getMyRequest(reference, customerId);
     }
@@ -96,10 +84,6 @@ public class CreditRequestController {
     @GetMapping
     public List<CreditResponse> all(
 
-            @RequestHeader(
-                    value = "X-User-Role",
-                    required = false
-            ) String role,
 
             @RequestParam(required = false)
             @DateTimeFormat(iso = DateTimeFormat.ISO.DATE)
@@ -109,7 +93,6 @@ public class CreditRequestController {
             @DateTimeFormat(iso = DateTimeFormat.ISO.DATE)
             LocalDate to) {
 
-        userResolver.requireAdvisor(role);
 
         return service.getAllRequests(from, to);
     }
@@ -121,14 +104,11 @@ public class CreditRequestController {
 
             @PathVariable String reference,
 
-            @Valid @RequestBody DecisionCreditRequest body,
+            @Valid @RequestBody DecisionCreditRequest body
 
-            @RequestHeader(
-                    value = "X-User-Role",
-                    required = false
-            ) String role) {
+           ) {
 
-        userResolver.requireAdvisor(role);
+
 
         return service.makeDecision(reference, body);
     }
@@ -139,10 +119,6 @@ public class CreditRequestController {
     @GetMapping("/dashboard")
     public CreditDashboardResponse dashboard(
 
-            @RequestHeader(
-                    value = "X-User-Role",
-                    required = false
-            ) String role,
 
             @RequestParam(required = false)
             @DateTimeFormat(iso = DateTimeFormat.ISO.DATE)
@@ -152,9 +128,23 @@ public class CreditRequestController {
             @DateTimeFormat(iso = DateTimeFormat.ISO.DATE)
             LocalDate to) {
 
-        userResolver.requireAdvisor(role);
+
 
         return service.getDashboard(from, to);
+    }
+
+    private String requireCustomerId(Jwt jwt) {
+
+        String customerId =
+                jwt.getClaimAsString("customer_id");
+
+        if (customerId == null || customerId.isBlank()) {
+            throw new AccessDeniedException(
+                    "Le claim customer_id est absent du token."
+            );
+        }
+
+        return customerId;
     }
 
 }

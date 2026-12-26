@@ -1,6 +1,7 @@
-
 import { Injectable, inject } from '@angular/core';
-import { HttpClient, HttpHeaders } from '@angular/common/http';
+
+import { HttpClient } from '@angular/common/http';
+
 import { Observable } from 'rxjs';
 
 export interface LinkCodeResponse {
@@ -18,35 +19,21 @@ export interface TelegramLinkStatus {
 }
 
 @Injectable({
-  providedIn: 'root'
+  providedIn: 'root',
 })
 export class TelegramLinkService {
-
   private http = inject(HttpClient);
 
   private readonly API_URL = 'http://localhost:8058/api/telegram';
 
-
-  private readonly CLIENT_ID = 'client-001';
-
-  private getHeaders(): HttpHeaders {
-    return new HttpHeaders({
-      'X-User-Id': this.CLIENT_ID
-    });
-  }
-
   generateCode(): Observable<LinkCodeResponse> {
-    return this.http.post<LinkCodeResponse>(
-      `${this.API_URL}/link-code`,
-      {},
-      { headers: this.getHeaders() }
-    );
+    return this.http.post<LinkCodeResponse>(`${this.API_URL}/link-code`, {});
   }
 
   getStatus(): Observable<TelegramLinkStatus> {
-    return this.http.get<TelegramLinkStatus>(
-      `${this.API_URL}/status`,
-      { headers: this.getHeaders() }
-    );
+    return this.http.get<TelegramLinkStatus>(`${this.API_URL}/status`);
+  }
+  unlinkTelegram(): Observable<any> {
+    return this.http.delete(`${this.API_URL}/unlink`, { responseType: 'text' });
   }
 }

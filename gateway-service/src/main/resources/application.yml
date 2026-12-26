@@ -6,9 +6,23 @@ spring:
           globalcors:
             cors-configurations:
               '[/**]':
-                allowedOrigins: "*"
-                allowedMethods: "*"
-                allowed-headers: "*"
+                allowedOrigins:
+                  - "http://localhost:4200"
+
+                allowedMethods:
+                  - GET
+                  - POST
+                  - PUT
+                  - PATCH
+                  - DELETE
+                  - OPTIONS
+
+                allowedHeaders:
+                  - Authorization
+                  - Content-Type
+                  - Accept
+
+                allowCredentials: true
 #spring:
 #  cloud:
 #    gateway:

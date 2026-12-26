@@ -1,71 +1,127 @@
+
 <nav class="navbar navbar-expand-lg navbar-light bg-light">
   <div class="container-fluid">
-    <a class="navbar-brand" href="#">Navbar</a>
-    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarSupportedContent" aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
+
+    <a class="navbar-brand" routerLink="/accounts">
+      E-Bank
+    </a>
+
+    <button
+      class="navbar-toggler"
+      type="button"
+      data-bs-toggle="collapse"
+      data-bs-target="#navbarSupportedContent"
+      aria-controls="navbarSupportedContent"
+      aria-expanded="false"
+      aria-label="Toggle navigation">
+
       <span class="navbar-toggler-icon"></span>
     </button>
+
     <div class="collapse navbar-collapse" id="navbarSupportedContent">
+
       <ul class="navbar-nav me-auto mb-2 mb-lg-0">
-        <li class="nav-item">
-          <a class="nav-link active" aria-current="page" href="#">Home</a>
-        </li>
-        <li class="nav-item">
-          <a class="nav-link" routerLink="/accounts">Accounts</a>
-        </li>
-        <li class="nav-item">
-          <a routerLink="/credits/new" class="nav-link">
 
-            Nouvelle demande
-          </a>
-        </li>
-        <li class="nav-item">
-          <a routerLink="/credits/my-requests" class="nav-link">
+        @if (isLoggedIn()) {
 
-            Mes crédits
-          </a>
-        </li>
-        <li class="nav-item">
-          <a routerLink="/advisor/dashboard" class="nav-link">
+          <!-- Liens CLIENT -->
+          @if (isClient()) {
 
-            Dashboard conseiller
-          </a>
-        </li>
-        <li class="nav-item">
-          <a routerLink="/advisor/credits" class="nav-link">
-            Gestion des demandes
-          </a>
-        </li>
+            <li class="nav-item">
+              <a class="nav-link" routerLink="/accounts">
+                Accounts
+              </a>
+            </li>
 
-        <li class="nav-item">
-          <a routerLink="/notifications" class="nav-link">
-            Notifications
-          </a>
-        </li>
-        <li class="nav-item">
-          <a routerLink="/telegram-link" class="nav-link">
-            Associer Telegram
-          </a>
-        </li>
-        <li class="nav-item">
-          <a class="nav-link" routerLink="/bot">Bot</a>
-        </li>
-        <li class="nav-item dropdown">
-          <a class="nav-link dropdown-toggle" href="#" id="navbarDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
-            Dropdown
-          </a>
-          <ul class="dropdown-menu" aria-labelledby="navbarDropdown">
-            <li><a class="dropdown-item" href="#">Action</a></li>
-            <li><a class="dropdown-item" href="#">Another action</a></li>
-            <li><hr class="dropdown-divider"></li>
-            <li><a class="dropdown-item" href="#">Something else here</a></li>
-          </ul>
-        </li>
-        <li class="nav-item">
-          <a class="nav-link disabled" href="#" tabindex="-1" aria-disabled="true">Disabled</a>
-        </li>
+            <li class="nav-item">
+              <a class="nav-link" routerLink="/credits/new">
+                Nouvelle demande
+              </a>
+            </li>
+
+            <li class="nav-item">
+              <a class="nav-link" routerLink="/credits/my-requests">
+                Mes crédits
+              </a>
+            </li>
+
+            <li class="nav-item">
+              <a class="nav-link" routerLink="/notifications">
+                Notifications
+              </a>
+            </li>
+
+            <li class="nav-item">
+              <a class="nav-link" routerLink="/telegram-link">
+                Associer Telegram
+              </a>
+            </li>
+
+            <li class="nav-item">
+              <a class="nav-link" routerLink="/bot">
+                Bot
+              </a>
+            </li>
+          }
+
+          <!-- Liens ADVISOR -->
+          @if (isAdvisor()) {
+
+            <li class="nav-item">
+              <a class="nav-link" routerLink="/accounts">
+                Accounts
+              </a>
+            </li>
+
+            <li class="nav-item">
+              <a class="nav-link" routerLink="/advisor/dashboard">
+                Dashboard conseiller
+              </a>
+            </li>
+
+            <li class="nav-item">
+              <a class="nav-link" routerLink="/advisor/credits">
+                Gestion des demandes
+              </a>
+            </li>
+          }
+
+          <!-- Liens ADMIN -->
+          @if (isAdmin()) {
+
+            <li class="nav-item">
+              <a class="nav-link" routerLink="/accounts">
+                Accounts
+              </a>
+            </li>
+          }
+
+        }
+
       </ul>
+
+      <div class="d-flex">
+
+        @if (!isLoggedIn()) {
+          <button
+            class="btn btn-primary"
+            (click)="login()">
+            Connexion
+          </button>
+        }
+
+        @if (isLoggedIn()) {
+          <button
+            class="btn btn-danger"
+            (click)="logout()">
+            Déconnexion
+          </button>
+        }
+
+      </div>
 
     </div>
   </div>
 </nav>
+
 <router-outlet></router-outlet>
