@@ -120,7 +120,7 @@
 <img width="1009" height="592" alt="image" src="https://github.com/user-attachments/assets/3da1f6f3-93ae-40f2-afb5-22e9c3993a69" />
 <img width="1050" height="619" alt="image" src="https://github.com/user-attachments/assets/491d20f1-35c5-41d0-a54a-4d856da06d0c" />
 
-##### Affichage des échanges Telegram dans le frontend
+##### Affichage des demandes Telegram dans le frontend
 <img width="1547" height="836" alt="image" src="https://github.com/user-attachments/assets/1bdf46e2-f49e-46a0-b840-37aa7f7c9ffd" />
 
 #####  Consultation du statut des demandes via le chatbot
