@@ -86,15 +86,102 @@
 <img width="1838" height="911" alt="image" src="https://github.com/user-attachments/assets/e16aeed5-a1ce-42c7-a5c1-fc921c19f878" />
 
 
-
-
-
 ## Front end Angular
 <img width="1897" height="867" alt="image" src="https://github.com/user-attachments/assets/315b21ea-71f6-468b-b7f7-f525a8affcea" />
 <img width="1905" height="915" alt="image" src="https://github.com/user-attachments/assets/aa507df8-a498-4c00-bab6-626d30b04379" />
 
 ### Filter les comptes bancaires 
 <img width="1906" height="713" alt="image" src="https://github.com/user-attachments/assets/f4fc82bd-34bc-48d7-b913-9682cbb92f75" />
+
+## SERVICE DE CRÉDIT ET SÉCURITÉ AVEC KEYCLOAK
+### ESPACE CLIENT
+#### Authentification du client
+<img width="1188" height="768" alt="image" src="https://github.com/user-attachments/assets/428fc3db-af44-4622-9f3b-dd40773ea673" />
+
+#### Page d'accueil du client
+<img width="1916" height="754" alt="image" src="https://github.com/user-attachments/assets/180097fd-2cc5-46a0-81e9-906e968d3223" />
+
+#### Création d'une demande de crédit (Angular)
+<img width="1509" height="772" alt="image" src="https://github.com/user-attachments/assets/cc4fa97e-4192-4a80-b8b1-1431b96c1a8c" />
+
+##### Confirmation de la demande de crédit
+<img width="1474" height="768" alt="image" src="https://github.com/user-attachments/assets/3f19d821-757a-4c64-a284-a3f470d798c5" />
+<img width="1419" height="788" alt="image" src="https://github.com/user-attachments/assets/d811347f-26d9-4ac7-b8f6-ae3bfe53a6c3" />
+
+#### Consultation des demandes de crédit du client
+<img width="1568" height="758" alt="image" src="https://github.com/user-attachments/assets/b868cc4d-cd88-484d-9a17-e62f8908059e" />
+
+#### Création d'une demande de crédit via Telegram
+##### Association du compte E-Bank au compte Telegram
+<img width="1263" height="766" alt="image" src="https://github.com/user-attachments/assets/c7c0db2a-8f8c-455f-b34b-ea08fe043869" />
+<img width="941" height="767" alt="image" src="https://github.com/user-attachments/assets/21561064-4035-40ef-9c73-778bb03cb8b4" />
+
+##### Soumission d'une demande de crédit via Telegram
+<img width="1009" height="592" alt="image" src="https://github.com/user-attachments/assets/3da1f6f3-93ae-40f2-afb5-22e9c3993a69" />
+<img width="1050" height="619" alt="image" src="https://github.com/user-attachments/assets/491d20f1-35c5-41d0-a54a-4d856da06d0c" />
+
+##### Affichage des échanges Telegram dans le frontend
+<img width="1547" height="836" alt="image" src="https://github.com/user-attachments/assets/1bdf46e2-f49e-46a0-b840-37aa7f7c9ffd" />
+
+#####  Consultation du statut des demandes via le chatbot
+<img width="1010" height="436" alt="image" src="https://github.com/user-attachments/assets/29f747de-e0a9-4240-b5cb-f1c7f957524a" />
+
+#### Consultation des notifications concernant la décision du conseiller
+<img width="1915" height="756" alt="image" src="https://github.com/user-attachments/assets/7c9dcc80-7177-4159-9007-85370e340d35" />
+
+
+### ESPACE CONSEILLER
+#### Authentification du conseiller
+<img width="1279" height="714" alt="image" src="https://github.com/user-attachments/assets/e3b2f983-2c68-4f4a-a4da-0e3f45df823e" />
+
+#### Page d'accueil du conseiller
+<img width="1901" height="824" alt="image" src="https://github.com/user-attachments/assets/064200ad-f1cc-4e70-9fde-fdd5c67198f5" />
+
+#### Tableau de bord du conseiller 
+<img width="1859" height="813" alt="image" src="https://github.com/user-attachments/assets/06417d26-d9a3-4573-a22b-d57cbdaf45fc" />
+<img width="1870" height="597" alt="image" src="https://github.com/user-attachments/assets/1582dad1-914f-4247-a8f7-dfd516906e9f" />
+
+#### Consultation des demandes de crédit de tous les clients
+<img width="1855" height="897" alt="image" src="https://github.com/user-attachments/assets/bce86b37-84ac-416d-b056-83bc15117406" />
+
+#### Acceptation d'une demande de crédit
+<img width="978" height="603" alt="image" src="https://github.com/user-attachments/assets/1e48b292-212e-4bad-bffe-de7d7a60c5ac" />
+<img width="1822" height="106" alt="image" src="https://github.com/user-attachments/assets/4992dc9f-e3d7-43c8-876a-0ab9cb3d0b8c" />
+
+#### Refus d'une demande de crédit 
+<img width="1309" height="755" alt="image" src="https://github.com/user-attachments/assets/fe740457-6966-42c4-8716-3db3f19535fa" />
+
+En cas de refus, le conseiller doit saisir le motif du refus
+
+<img width="1804" height="102" alt="image" src="https://github.com/user-attachments/assets/7d79952f-07bc-4195-a072-6ce529f9aff0" />
+
+
+ 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 
